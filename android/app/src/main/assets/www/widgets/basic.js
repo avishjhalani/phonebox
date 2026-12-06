@@ -112,7 +112,7 @@ W.forecast = {
 // so the pager scrolls and the press ends in a pointercancel). A mouse drags at once. A tap that does not move counts as
 // a press at that point. Once armed, the drag keeps the finger: the page does not scroll under it.
 const HOLD_MS = 300, HOLD_SLOP = 8;
-function holdDrag(el, { start, move, end, cancel }) {
+function holdDrag(el, { start, move, end, cancel, instant = false }) {
   let p = null; // { id, x, y, armed, timer } while pressed
   const drop = () => { if (p) clearTimeout(p.timer); p = null; };
   const arm = () => {
@@ -128,7 +128,7 @@ function holdDrag(el, { start, move, end, cancel }) {
     if (p?.armed) return; // a second finger leaves the first one's drag alone
     drop();
     p = { id: e.pointerId, x: e.clientX, y: e.clientY, armed: false, timer: 0 };
-    if (e.pointerType === 'mouse') arm(); else p.timer = setTimeout(arm, HOLD_MS);
+    if (instant || e.pointerType === 'mouse') arm(); else p.timer = setTimeout(arm, HOLD_MS);
   });
   el.addEventListener('pointermove', (e) => {
     if (!p || e.pointerId !== p.id) return;
@@ -289,6 +289,7 @@ W.media = {
       vol.dispatchEvent(new Event('input', { bubbles: true }));
     };
     const dropVol = holdDrag(q('.vol-guard'), {
+      instant: true,
       start: (x) => { if (vol.closest('.volume-unavailable')) return false; volAt(x); },
       move: volAt,
       end: () => vol.dispatchEvent(new Event('change', { bubbles: true })),
