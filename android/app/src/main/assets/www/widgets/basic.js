@@ -250,8 +250,10 @@ W.media = {
       seekTimer = setTimeout(() => endScrub(true), 350); // a run of key presses seeks once
     });
     const paintVol = (v) => { vol.style.setProperty('--p', v + '%'); q('.vol-val').textContent = v; };
+    let volSend = null;
     const cancelVolumeDrag = () => {
       clearTimeout(volTimer);
+      volSend = null;
       clearTimeout(volumeRelease);
       setVolDragging(vol, false);
     };
@@ -261,10 +263,12 @@ W.media = {
       paintVol(vol.value);
       clearTimeout(volTimer);
       const toPhone = !!media?.phone, level = vol.value; // bound to what the slider showed when it moved
-      volTimer = setTimeout(() => {
+      volSend = () => {
+        volSend = null;
         if (!!media?.phone !== toPhone) return; // the source changed meanwhile: this level was not meant for the other device
         if (toPhone) phoneVolume(Number(level)); else api('/volume?level=' + level, 'POST').catch(() => {});
-      }, 120);
+      };
+      volTimer = setTimeout(volSend, 120);
     });
     const releaseVolumeDrag = () => {
       clearTimeout(volumeRelease);
@@ -290,7 +294,7 @@ W.media = {
     };
     const dropVol = holdDrag(q('.vol-guard'), {
       instant: true,
-      start: (x) => { if (vol.closest('.volume-unavailable')) return false; volAt(x); },
+      start: (x) => { if (vol.closest('.volume-unavailable')) return false; if (volSend) { clearTimeout(volTimer); volSend(); } volAt(x); },
       move: volAt,
       end: () => vol.dispatchEvent(new Event('change', { bubbles: true })),
       cancel: cancelVolumeDrag,
