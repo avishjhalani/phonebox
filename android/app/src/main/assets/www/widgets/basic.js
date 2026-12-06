@@ -266,8 +266,8 @@ W.media = {
       const toPhone = !!media?.phone, level = vol.value; // bound to what the slider showed when it moved
       volSend = () => {
         volSend = null;
-        prevVolSend = null;
         if (!!media?.phone !== toPhone) return; // the source changed meanwhile: this level was not meant for the other device
+        prevVolSend = null;
         if (toPhone) phoneVolume(Number(level)); else api('/volume?level=' + level, 'POST').catch(() => {});
       };
       volTimer = setTimeout(volSend, 120);
