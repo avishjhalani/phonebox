@@ -298,7 +298,7 @@ W.media = {
       instant: true,
       start: (x) => { if (vol.closest('.volume-unavailable')) return false; const pending = volSend; volAt(x); prevVolSend = pending; },
       move: volAt,
-      end: () => { prevVolSend = null; vol.dispatchEvent(new Event('change', { bubbles: true })); },
+      end: () => vol.dispatchEvent(new Event('change', { bubbles: true })),
       cancel: cancelVolumeDrag,
     });
     q('.mute').addEventListener('click', async () => {
