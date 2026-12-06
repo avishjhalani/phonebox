@@ -250,10 +250,11 @@ W.media = {
       seekTimer = setTimeout(() => endScrub(true), 350); // a run of key presses seeks once
     });
     const paintVol = (v) => { vol.style.setProperty('--p', v + '%'); q('.vol-val').textContent = v; };
-    let volSend = null;
+    let volSend = null, prevVolSend = null;
     const cancelVolumeDrag = () => {
       clearTimeout(volTimer);
       volSend = null;
+      if (prevVolSend) { const f = prevVolSend; prevVolSend = null; f(); }
       clearTimeout(volumeRelease);
       setVolDragging(vol, false);
     };
@@ -294,9 +295,9 @@ W.media = {
     };
     const dropVol = holdDrag(q('.vol-guard'), {
       instant: true,
-      start: (x) => { if (vol.closest('.volume-unavailable')) return false; if (volSend) { clearTimeout(volTimer); volSend(); } volAt(x); },
+      start: (x) => { if (vol.closest('.volume-unavailable')) return false; const pending = volSend; volAt(x); prevVolSend = pending; },
       move: volAt,
-      end: () => vol.dispatchEvent(new Event('change', { bubbles: true })),
+      end: () => { prevVolSend = null; vol.dispatchEvent(new Event('change', { bubbles: true })); },
       cancel: cancelVolumeDrag,
     });
     q('.mute').addEventListener('click', async () => {

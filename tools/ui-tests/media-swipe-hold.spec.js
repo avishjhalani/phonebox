@@ -82,6 +82,8 @@ test('a quick swipe on the volume changes it; swiping outside turns the page', a
   const from = await center(guard(page), 0.9);
   await touch(page, from, { x: from.x - 520, y: from.y });
   await expect.poll(() => calls(page, '/volume?level=')).toHaveLength(1);
+  const level = Number(new URL((await calls(page, '/volume?level='))[0], 'http://x').searchParams.get('level'));
+  expect(level).toBeLessThan(20);
   expect(await scrolled(page)).toBe(0);
 
   // swiping outside the volume guard still turns the page
